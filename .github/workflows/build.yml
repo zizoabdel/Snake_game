@@ -36,6 +36,10 @@ jobs:
       - name: Screen test (warns, does not block the APK)
         continue-on-error: true
         run: timeout 120 xvfb-run -a python tests/smoke.py
+      - name: Pin a library that fails on Android
+        run: |
+          sed -i 's/^requirements = .*/requirements = python3,kivy,pyjnius,charset-normalizer==2.1.1/' buildozer.spec
+          grep '^requirements' buildozer.spec
       - name: Reuse signing key so updates install over the old app
         uses: actions/cache@v4
         with:
