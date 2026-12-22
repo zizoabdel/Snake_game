@@ -5,6 +5,10 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64-v8a, armeabi-v7a]
     steps:
       - uses: actions/checkout@v4
       - name: Unpack the game
@@ -36,11 +40,15 @@ jobs:
       - name: Screen test (warns, does not block the APK)
         continue-on-error: true
         run: timeout 120 xvfb-run -a python tests/smoke.py
+      - name: Build one processor type per job
+        run: |
+          sed -i 's/^android.archs = .*/android.archs = ${{ matrix.arch }}/' buildozer.spec
+          grep '^android.archs' buildozer.spec
       - name: Reuse signing key so updates install over the old app
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+          key: debug-keystore-v1-${{ matrix.arch }}
       - name: Build
         run: |
           # Force versions made of plain Python; newer ones fail on Android
@@ -49,5 +57,5 @@ jobs:
           buildozer -v android debug
       - uses: actions/upload-artifact@v4
         with:
-          name: NeonSnake-apk
+          name: NeonSnake-${{ matrix.arch }}
           path: bin/*.apk
