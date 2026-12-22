@@ -19,6 +19,17 @@ jobs:
           sudo apt-get install -y git zip unzip autoconf automake autopoint libtool pkg-config \
             zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev gettext xvfb libmtdev1 libgl1 libegl1
           pip install buildozer setuptools cython==0.29.34 kivy
+      - name: Fix build tool bug (skip preview Android tools)
+        run: |
+          python - <<'PY'
+          import pathlib, buildozer.targets.android as android
+          path = pathlib.Path(android.__file__)
+          code = path.read_text()
+          old = "build_tools_versions.append(parse(version))"
+          assert old in code, "buildozer changed, patch needs updating"
+          path.write_text(code.replace(old, "parse(version).is_prerelease or " + old))
+          print("patched")
+          PY
       - name: Test the game
         run: |
           python -m unittest discover -s tests
