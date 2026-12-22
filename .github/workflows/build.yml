@@ -17,7 +17,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf automake autopoint libtool pkg-config \
-            zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev gettext xvfb libmtdev1 libgl1 libegl1
+            zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev gettext xvfb libmtdev1 libgl1 libegl1 libltdl-dev
           pip install buildozer setuptools cython==0.29.34 kivy
       - name: Fix build tool bug (skip preview Android tools)
         run: |
